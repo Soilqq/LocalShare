@@ -1,0 +1,36 @@
+# =========================
+# .NET / Visual Studio (Windows/FileShareApp.Windows)
+# =========================
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.dbmdl
+*.publishsettings
+PublishProfiles/
+*.pubxml
+*.pubxml.user
+
+# =========================
+# Android / Gradle
+# =========================
+Android/.gradle/
+Android/.idea/
+Android/local.properties
+Android/**/build/
+Android/**/.cxx/
+Android/**/*.iml
+Android/captures/
+Android/.externalNativeBuild/
+Android/*.keystore
+Android/*.jks
+
+# =========================
+# General
+# =========================
+.DS_Store
+Thumbs.db
+*.log
