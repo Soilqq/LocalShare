@@ -178,20 +178,6 @@ TCP data handshake:{"kind":"data","transferId":"..."}
 TCP file header:  {"path":"...","size":123}   → followed immediately by `size` raw bytes of file content
 ```
 
-## Ideas for future improvements
-
-- **Resumable transfers** — currently, an interrupted transfer must be
-  restarted from scratch; this could be added by tracking byte offsets.
-- **Optional compression** (e.g. LZ4) for already-uncompressed file types —
-  would need to be adaptive, since it could slow down transfers of files
-  that are already compressed (video, archives, photos).
-- **Pairing confirmation (PIN/QR code)** — currently any device on the same
-  network can see your device in the discovery list; this is fine for a home
-  network but may be worth hardening for shared/public networks.
-- **Drag-and-drop** on Windows directly onto a device card.
-- **Transfer history** and a system tray / notification-shade presence even
-  when the window is minimized.
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
