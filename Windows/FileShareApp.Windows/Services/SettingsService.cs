@@ -8,11 +8,20 @@ namespace FileShareApp.Windows.Services
     {
         public string Theme { get; set; } = "Light"; // "Light" | "Dark"
         public string Language { get; set; } = "en"; // "en" | "ru" — English by default
-        public string DownloadFolder { get; set; } =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "LocalShare");
+        public string DownloadFolder { get; set; } = GetDefaultDownloadFolder();
         public string DeviceName { get; set; } = Environment.MachineName;
         public string DeviceId { get; set; } = Guid.NewGuid().ToString();
         public int ParallelStreams { get; set; } = 3;
+
+        // .NET has no Environment.SpecialFolder.Downloads — the standard folder lives
+        // at <user profile>\Downloads on every normal Windows installation.
+        private static string GetDefaultDownloadFolder()
+        {
+            var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            return Directory.Exists(downloads)
+                ? downloads
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "LocalShare");
+        }
     }
 
     public static class SettingsService

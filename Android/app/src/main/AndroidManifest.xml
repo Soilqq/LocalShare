@@ -9,6 +9,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
+    <!-- Only relevant on Android 8.0-9 (API 26-28): lets us write straight to the
+         public Downloads folder without a SAF picker. Scoped storage on Android 10+
+         makes this permission meaningless, so maxSdkVersion keeps it from even being
+         requested there — the app instead uses the Storage Access Framework. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

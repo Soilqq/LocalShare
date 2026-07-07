@@ -41,6 +41,10 @@ object Strings {
         "declinedByReceiver" to ("Recipient declined the transfer" to "Получатель отклонил передачу"),
         "nothingToSend" to ("Nothing to send" to "Нечего отправлять"),
         "error" to ("Error: %s" to "Ошибка: %s"),
+        "noDownloadFolderConfigured" to (
+            "No download folder is set — open Settings and choose one before receiving files" to
+            "Папка для загрузок не настроена — откройте настройки и выберите её перед приёмом файлов"
+        ),
         "done" to ("Done ✓" to "Готово ✓"),
         "wantsToSend" to ("%s wants to send a file" to "%s хочет отправить файл"),
         "notifActiveTitle" to ("LocalShare" to "LocalShare"),

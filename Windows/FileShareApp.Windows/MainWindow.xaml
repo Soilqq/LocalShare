@@ -10,6 +10,8 @@
         <!-- Top bar: title + settings gear on Home; back arrow + screen title elsewhere -->
         <Grid VerticalAlignment="Top" Height="60" Margin="16,8,16,0">
             <StackPanel x:Name="HomeTopBar" Orientation="Horizontal">
+                <Image Source="Assets/app_icon.png" Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock x:Name="HomeTitleText" Text="LocalShare" FontSize="18" FontWeight="Bold"
                            Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
             </StackPanel>
@@ -21,9 +23,9 @@
             </Button>
 
             <Grid x:Name="SubTopBar" Visibility="Collapsed">
-                <Button x:Name="BackButton" Content="&#x2190;" FontSize="16" Background="Transparent" BorderThickness="0"
+                <Button x:Name="BackButton" Content="&#x2190;" FontSize="22" Background="Transparent" BorderThickness="0"
                         Foreground="{DynamicResource TextPrimaryBrush}" Cursor="Hand"
-                        HorizontalAlignment="Left" VerticalAlignment="Center" Width="36" Height="36"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Width="44" Height="44"
                         Click="BackButton_Click"/>
                 <TextBlock x:Name="ScreenTitleText" Text="" FontSize="16" FontWeight="SemiBold"
                            HorizontalAlignment="Center" VerticalAlignment="Center"

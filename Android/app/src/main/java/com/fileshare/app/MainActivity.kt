@@ -75,10 +75,17 @@ class MainActivity : ComponentActivity() {
                 uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             )
             settings.downloadTreeUri = uri.toString()
+            settings.downloadPlainPath = null // a manual SAF pick always takes precedence
             downloadFolderLabel = uri.path ?: uri.toString()
         }
     }
     private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    // Android 8.0-9 only: a single legacy storage permission lets us write straight
+    // to the public Downloads folder, no SAF picker needed at all.
+    private val legacyStoragePermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) setupLegacyDownloadsFolder()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,11 +96,17 @@ class MainActivity : ComponentActivity() {
         Strings.lang = languageState
         deviceNameState = settings.deviceName
         parallelState = settings.parallelStreams
-        downloadFolderLabel = settings.downloadTreeUri?.let { Uri.parse(it).path ?: it } ?: Strings.get("notSelected")
+        downloadFolderLabel = settings.downloadPlainPath
+            ?: settings.downloadTreeUri?.let { Uri.parse(it).path ?: it }
+            ?: Strings.get("notSelected")
 
         if (Build.VERSION.SDK_INT >= 33) {
             notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
+
+        // Files can't be received until a download folder is chosen — set one up
+        // automatically on first launch instead of leaving the user stuck.
+        setupFirstRunDownloadFolderIfNeeded()
 
         startForegroundService(Intent(this, TransferForegroundService::class.java))
         bindService(Intent(this, TransferForegroundService::class.java), connection, Context.BIND_AUTO_CREATE)
@@ -175,6 +188,7 @@ class MainActivity : ComponentActivity() {
         svc.transferServer.downloadTreeUriProvider = {
             settings.downloadTreeUri?.let { Uri.parse(it) }
         }
+        svc.transferServer.downloadPlainPathProvider = { settings.downloadPlainPath }
         svc.transferServer.parallelStreamsProvider = { settings.parallelStreams }
 
         svc.transferServer.onIncomingOffer = { offer ->
@@ -196,6 +210,18 @@ class MainActivity : ComponentActivity() {
                     visible = true
                 )
                 if (p.completed) hideProgressDelayed()
+            }
+        }
+        svc.transferServer.onError = { _, message ->
+            runOnUiThread {
+                progressState = ProgressUiState(Strings.get("error", message), 0f, true)
+                hideProgressDelayed()
+            }
+        }
+        svc.transferServer.onNoDestinationConfigured = {
+            runOnUiThread {
+                progressState = ProgressUiState(Strings.get("noDownloadFolderConfigured"), 0f, true)
+                hideProgressDelayed()
             }
         }
         refreshDevices()
@@ -272,6 +298,41 @@ class MainActivity : ComponentActivity() {
         while (size >= 1024 && i < units.size - 1) { size /= 1024; i++ }
         return "%.1f %s".format(size, units[i])
     }
+
+    // Files can't be received until *some* download folder is configured. Rather than
+    // leaving new users stuck with a silently-failing receive, we try to set the
+    // standard Downloads folder as the default automatically on first launch.
+    private fun setupFirstRunDownloadFolderIfNeeded() {
+        if (settings.downloadTreeUri != null || settings.downloadPlainPath != null) return // already configured
+
+        if (Build.VERSION.SDK_INT < 29) {
+            // Android 8.0-9: scoped storage doesn't apply yet — a single legacy
+            // permission prompt is enough, no folder picker needed at all.
+            legacyStoragePermissionLauncher.launch(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            // Android 10+: scoped storage makes SAF mandatory — we can't grant
+            // access without at least one user tap, but we can pre-navigate the
+            // system picker straight to Downloads so the user only has to tap
+            // "Use this folder" once, instead of hunting for it themselves.
+            pickDownloadFolderLauncher.launch(buildDownloadsInitialUri())
+        }
+    }
+
+    private fun setupLegacyDownloadsFolder() {
+        try {
+            @Suppress("DEPRECATION")
+            val dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+            if (!dir.exists()) dir.mkdirs()
+            settings.downloadPlainPath = dir.absolutePath
+            downloadFolderLabel = dir.absolutePath
+        } catch (_: Exception) {
+            // Leave it unset — the user can still pick a folder manually from Settings.
+        }
+    }
+
+    private fun buildDownloadsInitialUri(): Uri = android.provider.DocumentsContract.buildDocumentUri(
+        "com.android.externalstorage.documents", "primary:Download"
+    )
 
     // Closing the app (back/swipe away from recents) fully stops the background
     // service — discovery broadcast and the file-receive listener both shut down,
